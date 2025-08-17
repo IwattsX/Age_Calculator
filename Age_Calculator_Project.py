@@ -1,5 +1,6 @@
 #Imports the function from the tkinter GUI and Datetime
 import tkinter as tk
+from tkcalendar import Calendar
 from tkinter import * 
 from tkinter.messagebox import showinfo
 import datetime
@@ -15,23 +16,20 @@ NameLabels = Label(App, text = 'Welcome to the Age Calculator!',bg='Aqua').place
 App.configure(bg='Orange')
 NameLabel = Label(App,text = 'Enter your Date of Birth',bg='Aqua').place(x=70,y=50)
 
-#String entered Label
-Dayv = tk.StringVar()
-Monthv = tk.StringVar()
-Yearv = tk.StringVar()
 
-#Creating the labels for the widgets for Month, Year, and day.
-Day = tk.Label(text = 'Day *Enter as DD', bg='Aqua',width=18)
-Day.place(x=20,y=85)
-Month = tk.Label(text = 'Month *Enter as MM',bg='Aqua',width=18)
-Month.place(x=20,y=115)
-Year = tk.Label(text='Year *Enter as YYYY',bg='Aqua',width=18)
-Year.place(x=20,y=145)
+cal = Calendar(App, selectmode = 'day',
+               year = 2000, month = 6,
+               day = 20)
 
-#Entry for the user to input the information
-Day1 = Entry(App, textvariable=Dayv).place(x=180,y=85)
-Day2= Entry(App, textvariable=Monthv).place(x=180,y=115)
-Day3=Entry(App, textvariable=Yearv).place(x=180,y=145)
+cal.place(x=20, y=90) # Place the calendar at x=50, y=50
+
+
+def get_dt_from_cal_get_date(date_string, input_format):
+    dt_object = datetime.strptime(date_string, input_format)
+    return dt_object
+
+
+    
 
 #Check function for if it is a leap yr
 def is_leapyr(x):
@@ -57,13 +55,6 @@ YearM = {
     11: 30,
     12: 31
 }
-
-#HELPER FUNCTIONS
-def var():
-    x1Str = Dayv.get() #Saves Birth-DAY as string
-    x2Str = Monthv.get() # Saves Birth-Month as a string
-    x3Str = Yearv.get() #Saves Birth-Year as a string
-    return (x1Str + x2Str + x3Str) #return statement DD MM YYYY 
 
 def Yrage(d, m, y):
     age = dt.year - y #Age if bday already happened in the year
@@ -147,18 +138,12 @@ def msAlive(p4):
 
 #Pressing CALCULATE button
 def calculate():
-    str1 = var()
-    if(str1[0]=='0'): #Remove '0' from DD ex: 02
-        day = str1[1:2]
-    else:
-        day = str1[0:2]
-    dayInt = int(day) #Gives me an int days
-    if(str1[2]=='0'): #Same thing for months(remove '0')
-        month = str1[3:4]
-    else:
-        month = str1[2:4]
-    monthInt = int(month) #Gives me int months
-    yearInt = int(str1[4:]) #Gives me the int year
+    birthdate_str = cal.get_date()
+    birthdate_dt = get_dt_from_cal_get_date(birthdate_str, "%m/%d/%y")
+
+    monthInt = birthdate_dt.month #Gives me int months
+    yearInt =  birthdate_dt.year
+    dayInt = birthdate_dt.day
     Horoscope = horo(dayInt, monthInt)
     Age = Yrage(dayInt, monthInt, yearInt) 
     DayA = daysAlive(dayInt,monthInt, yearInt) #Days alive
@@ -166,6 +151,8 @@ def calculate():
     minA = minAlive(hrA) #minutes alive
     secA = secAlive(minA) # seconds alive
     msA = msAlive(secA)
+
+
     msg = f"Horoscope: {Horoscope}\nYears Old: {Age}\nDays Alive: {DayA:,}\nHours Alive: {hrA:,}\nMinutes Alive: {minA:,}\nSeconds Alive: {secA:,}\nMiliseconds Alive: {msA:,}" 
     showinfo("Age calcs:", msg)
 
@@ -176,7 +163,7 @@ cal_button=Button(App,
     bg="Aqua",
     fg="Black",
     command=calculate
- ).place(x=70,y=185)
+ ).place(x=70,y=250)
 
 
 App.mainloop()
